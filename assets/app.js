@@ -306,3 +306,89 @@ function hareketKapali(){
     dizi(document.querySelectorAll(".rv")).forEach(function(el){el.classList.add("on")});
   }
 })();
+
+/* ═══════════ GECE MAVİSİ CAM — görsel katman (süreç filmi, Kaleiçi bandı, videolar) ═══════════ */
+(function(){
+  try{
+    var azHareket=hareketKapali();
+    var mobil=function(){return window.innerWidth<=900};
+    var sinirla=function(x){return Math.min(1,Math.max(0,x))};
+
+    /* Süreç: adımlar kaydırıldıkça film ilerler, görsel ve aktif adım değişir */
+    var steps=document.getElementById("steps");
+    var sahne=document.querySelector(".sahne-gorsel");
+    var adimlar=steps?[].slice.call(steps.querySelectorAll(".step")):[];
+    var resimler=sahne?[].slice.call(sahne.querySelectorAll("img")):[];
+    var film=sahne?sahne.querySelector("video[data-surec]"):null;
+    var cizgi=sahne?sahne.querySelector(".sahne-ilerleme"):null;
+    var aktif=-1;
+    function adimSec(i){
+      if(i===aktif)return; aktif=i;
+      adimlar.forEach(function(a,j){a.classList.toggle("aktif",j===i)});
+      resimler.forEach(function(r,j){r.classList.toggle("aktif",j===i)});
+    }
+    if(film&&!mobil()&&!azHareket){film.preload="auto";film.load();}
+    function surec(){
+      if(!steps||!sahne)return;
+      var r=steps.getBoundingClientRect();
+      var p=sinirla((innerHeight*0.55-r.top)/(r.height-innerHeight*0.35));
+      if(cizgi)cizgi.style.setProperty("--p",p.toFixed(4));
+      adimSec(Math.min(adimlar.length-1,Math.floor(p*adimlar.length*0.999)));
+      if(film&&!mobil()&&!azHareket&&film.readyState>=1&&film.duration){film.currentTime=p*(film.duration-0.05);}
+    }
+
+    /* Kaleiçi bandı: kenarlardan açılır, sahneler sırayla geçer */
+    var bant=document.querySelector(".bant");
+    var bSahne=bant?[].slice.call(bant.querySelectorAll(".sahne")):[];
+    var bAktif=0;
+    function bantSahne(i){
+      if(i===bAktif)return; bAktif=i;
+      bSahne.forEach(function(x,j){
+        x.classList.toggle("aktif",j===i);
+        var v=x.querySelector("video"); if(!v)return;
+        if(j===i&&!azHareket){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else v.pause();
+      });
+    }
+    function bantGuncelle(){
+      if(!bant||mobil()||azHareket)return;
+      var r=bant.getBoundingClientRect();
+      var p=sinirla(-r.top/(r.height-innerHeight));
+      var e=1-Math.pow(1-sinirla(p/0.22),3);
+      bant.style.setProperty("--ic",(14*(1-e)).toFixed(2)+"%");
+      bant.style.setProperty("--b",e.toFixed(3));
+      bant.style.setProperty("--y",sinirla((p-0.1)/0.14).toFixed(3));
+      var q=sinirla((p-0.12)/0.88);
+      bantSahne(Math.min(bSahne.length-1,Math.floor(q*bSahne.length)));
+      var c=bant.querySelector(".bant-cizgi");if(c)c.style.setProperty("--s",q.toFixed(3));
+    }
+    if(bant&&!azHareket&&"IntersectionObserver" in window){
+      var zaman=null;
+      new IntersectionObserver(function(g){g.forEach(function(x){
+        clearInterval(zaman);
+        if(!x.isIntersecting||!mobil())return;
+        zaman=setInterval(function(){
+          var i=(bAktif+1)%bSahne.length; bantSahne(i);
+          var c=bant.querySelector(".bant-cizgi");if(c)c.style.setProperty("--s",((i+1)/bSahne.length).toFixed(3));
+        },4000);
+      })},{threshold:0.3}).observe(bant);
+    }
+
+    var bekliyor=false;
+    function kare(){bekliyor=false;surec();bantGuncelle();}
+    function iste(){if(!bekliyor){bekliyor=true;requestAnimationFrame(kare)}}
+    window.addEventListener("scroll",iste,{passive:true});
+    window.addEventListener("resize",iste,{passive:true});
+    if(sahne)adimSec(0);
+    kare();
+
+    /* Döngü videoları: yalnız görünürken oynar; bant içinde yalnız aktif sahne */
+    if("IntersectionObserver" in window){
+      var vio=new IntersectionObserver(function(g){g.forEach(function(x){
+        var v=x.target, s=v.closest(".sahne");
+        if(s&&!s.classList.contains("aktif")){v.pause();return}
+        if(x.isIntersecting&&!azHareket){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else v.pause();
+      })},{threshold:0.1});
+      [].forEach.call(document.querySelectorAll("video[data-oto]"),function(v){vio.observe(v)});
+    }
+  }catch(e){ /* görsel katman hata verirse içerik etkilenmez */ }
+})();

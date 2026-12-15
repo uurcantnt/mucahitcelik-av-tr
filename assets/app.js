@@ -327,7 +327,11 @@ function hareketKapali(){
       adimlar.forEach(function(a,j){a.classList.toggle("aktif",j===i)});
       resimler.forEach(function(r,j){r.classList.toggle("aktif",j===i)});
     }
-    if(film&&!mobil()&&!azHareket){film.preload="auto";film.load();}
+    /* süreç filmi: bölüme ~1,5 ekran kala yüklenir (masaüstü) */
+    if(film&&!mobil()&&!azHareket&&"IntersectionObserver" in window){
+      var fio=new IntersectionObserver(function(g){if(g[0].isIntersecting){film.preload="auto";film.load();fio.disconnect()}},{rootMargin:"150% 0px"});
+      fio.observe(sahne);
+    }
     function surec(){
       if(!steps||!sahne)return;
       var r=steps.getBoundingClientRect();
@@ -387,8 +391,11 @@ function hareketKapali(){
         var v=x.target, s=v.closest(".sahne");
         if(s&&!s.classList.contains("aktif")){v.pause();return}
         if(x.isIntersecting&&!azHareket){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else v.pause();
-      })},{threshold:0.1});
-      [].forEach.call(document.querySelectorAll("video[data-oto]"),function(v){vio.observe(v)});
+      })},{threshold:0.1,rootMargin:"200px 0px"});
+      [].forEach.call(document.querySelectorAll("video[data-oto]"),function(v){
+        v.addEventListener("playing",function(){v.classList.add("oynuyor")});
+        vio.observe(v);
+      });
     }
   }catch(e){ /* görsel katman hata verirse içerik etkilenmez */ }
 })();

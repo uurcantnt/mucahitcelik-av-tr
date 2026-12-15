@@ -1483,3 +1483,123 @@ strong,b{font-weight:600}
 /* iletişim: bölüm dışına eklenen Konyaaltı notu — içerik sütununa hizala, ortala */
 main>.ic-link-not{max-width:var(--wrap);margin:clamp(22px,3vw,34px) auto 0;padding:0 var(--pad);
   box-sizing:border-box;text-align:center}
+
+/* ═══════════════════════════════════════════════════════════════════
+   GECE MAVİSİ CAM — ek katman (atmosfer, cam, yeni görsel bileşenler)
+   Yalnız görsel; metin/bağlantı üretmez.
+   ═══════════════════════════════════════════════════════════════════ */
+body{background:var(--zemin);color:var(--metin);font-weight:300}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vw at 0% 0%,rgba(91,141,239,.16),transparent 60%),
+    radial-gradient(50vw 40vw at 100% 60%,rgba(31,79,122,.22),transparent 60%),var(--zemin)}
+body::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+::selection{background:var(--buz);color:var(--zemin)}
+h1,h2,h3,h4{font-weight:400;letter-spacing:-.01em}
+h1 em,h2 em,.h2 em,.section-title em,.about-title em{font-style:italic;font-weight:400;color:var(--buz)}
+strong,b{font-weight:600}
+
+/* cam yüzeyler */
+.nav-shell nav{background:rgba(8,16,31,.62);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.topbar{background:rgba(3,7,15,.9)}
+.fcard,.vpanel,.step,.cfile,.post,.review-feature,.hizmet-card,.svc-card,.blog-card,.iletisim-card,.dark-cta-box,.mk-kart{
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.post{color:var(--metin)}
+.post h3,.blog-baslik{color:var(--metin)}
+.mobile-menu{background:rgba(5,10,22,.97);backdrop-filter:blur(16px)}
+
+/* ─── HERO: arka plan videosu ─── */
+.hero{overflow:hidden;background:none;min-height:min(92svh,980px);display:flex;align-items:center}
+.hero>.wrap{position:relative;z-index:1;width:100%}
+.hero-medya{position:absolute;inset:0;z-index:0}
+.hero-medya video,.hero-medya img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);
+  animation:gece-acil 2.8s var(--ease) forwards}
+.hero-medya::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(5,10,22,.92) 0%,rgba(5,10,22,.7) 45%,rgba(5,10,22,.35) 100%),
+    linear-gradient(0deg,var(--zemin) 0%,transparent 35%)}
+@keyframes gece-acil{to{transform:scale(1)}}
+.hero h1{font-weight:400;letter-spacing:-.02em;line-height:1}
+.hero h1 em{font-style:italic;font-weight:400;font-size:.7em}
+.hero-data .v{font-weight:400}
+
+/* ─── ÇALIŞMA ALANLARI: panel görseli ─── */
+.pbody-medya{position:relative;aspect-ratio:16/8;border-radius:calc(var(--r) - 6px);overflow:hidden;
+  margin-bottom:26px;border:1px solid var(--kenar)}
+.pbody-medya video,.pbody-medya img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pbody-medya::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,10,22,.55),transparent 55%)}
+
+/* ─── SÜREÇ: yapışkan film ─── */
+.proc-grid{align-items:stretch}
+.proc-side{position:relative;top:auto}
+.sahne-gorsel{position:sticky;top:128px;margin-top:34px;aspect-ratio:1/1;max-height:calc(100svh - 170px);
+  border-radius:var(--r);overflow:hidden;border:1px solid var(--kenar);background:var(--zemin-3);
+  box-shadow:var(--sh-2)}
+.sahne-gorsel img,.sahne-gorsel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sahne-gorsel img{opacity:0;transform:scale(1.06);transition:opacity 1s var(--ease),transform 1.6s var(--ease)}
+.sahne-gorsel img.aktif{opacity:1;transform:none}
+.sahne-gorsel video{z-index:1}
+.sahne-ilerleme{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;height:2px;background:rgba(255,255,255,.18);border-radius:2px}
+.sahne-ilerleme i{display:block;height:100%;background:var(--buz);transform-origin:left;transform:scaleX(var(--p,0))}
+.step.aktif{border-color:var(--kenar-3);background:var(--cam-2)}
+
+/* ─── KALEİÇİ BANDI (yazısız) ─── */
+.bant{position:relative;height:300vh}
+.bant-yapis{position:sticky;top:0;height:100svh;overflow:hidden}
+.bant-medya{position:absolute;inset:0;clip-path:inset(var(--ic,14%) var(--ic,14%) round 28px)}
+.bant-medya .sahne{position:absolute;inset:0;opacity:0;transition:opacity 1.4s var(--ease)}
+.bant-medya .sahne.aktif{opacity:1}
+.bant-medya video,.bant-medya img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.15 - var(--b,0) * .15))}
+.bant-medya::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(5,10,22,.55),transparent 30%,transparent 75%,rgba(5,10,22,.45))}
+.bant-cizgi{position:absolute;left:50%;bottom:clamp(28px,5vh,56px);width:180px;height:1px;margin-left:-90px;
+  background:rgba(255,255,255,.22);opacity:var(--y,0)}
+.bant-cizgi i{display:block;height:100%;background:var(--buz);transform-origin:left;transform:scaleX(var(--s,0))}
+
+/* ─── İÇ SAYFA BAŞLIĞI: arka plan ─── */
+.page-header{overflow:hidden;background:none;min-height:clamp(300px,42vh,460px);align-content:end}
+.page-header>*{position:relative;z-index:1}
+.page-header>.ph-medya{position:absolute;inset:0;z-index:0}
+.ph-medya video,.ph-medya img{width:100%;height:100%;object-fit:cover;opacity:.5}
+.ph-medya::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(5,10,22,.9),rgba(5,10,22,.45)),linear-gradient(0deg,var(--zemin),transparent 60%)}
+.page-header h1{font-weight:400;letter-spacing:-.02em}
+
+/* ─── mobil ─── */
+@media(max-width:900px){
+  .hero{min-height:auto}
+  .hero-medya::after{background:linear-gradient(0deg,rgba(5,10,22,.95) 10%,rgba(5,10,22,.72) 60%,rgba(5,10,22,.55))}
+  .sahne-gorsel{position:relative;top:auto;aspect-ratio:16/10;max-height:none}
+  .sahne-gorsel video{display:none}
+  .bant{height:auto}
+  .bant-yapis{position:relative;height:62svh}
+  .bant-medya{clip-path:none}
+  .bant-cizgi{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-medya video,.hero-medya img{animation:none;transform:none}
+  .sahne-gorsel video{display:none}
+  .bant{height:auto}.bant-yapis{position:relative;height:70svh}.bant-medya{clip-path:none}
+  .bant-medya video,.bant-medya img{transform:none}
+}
+
+/* üst üste binen kartlar: arkadaki yazı sızmasın */
+.fcard{background:linear-gradient(160deg,rgba(17,29,52,.96),rgba(9,16,31,.97));backdrop-filter:none;-webkit-backdrop-filter:none}
+.step{background:linear-gradient(160deg,#0e1a2f,#0a1324);backdrop-filter:none;-webkit-backdrop-filter:none}
+.step.aktif{background:linear-gradient(160deg,#13223b,#0c172b)}
+.fcard-tab{background:#13223b}
+/* buz zeminli hızlı iletişim düğmeleri: yazı/simge lacivert */
+.mbar a:first-child{color:var(--zemin);font-weight:600}
+.call-float svg{fill:var(--zemin)}
+.mbar a:last-child{background:rgba(8,16,31,.85);color:var(--metin);backdrop-filter:blur(12px)}
+
+/* iletişim: bölüm dışına eklenen Konyaaltı notu — içerik sütununa hizala, ortala */
+main>.ic-link-not{max-width:var(--wrap);margin:clamp(22px,3vw,34px) auto 0;padding:0 var(--pad);
+  box-sizing:border-box;text-align:center}
+
+/* medya katmanı: görsel altta (tembel), video üstte; video oynayınca görünür */
+.hero-medya>img,.hero-medya>video,.ph-medya>img,.ph-medya>video,.bant-medya .sahne>img,.bant-medya .sahne>video,
+.pbody-medya>img,.pbody-medya>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video[data-oto]{opacity:0;transition:opacity .8s var(--ease)}
+video[data-oto].oynuyor{opacity:1}
+.ph-medya>video.oynuyor{opacity:.5}
